@@ -1,0 +1,740 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" href="data:," />
+    <title>Student Record System Using Blockchain</title>
+    <script src="https://cdn.jsdelivr.net/npm/ethers@6.13.0/dist/ethers.umd.min.js"></script>
+    <style>
+      :root {
+        --header-green: #1f4d3a;
+        --header-green-dark: #173b2c;
+        --bg: #f2f5f3;
+        --card: #ffffff;
+        --ink: #1c2420;
+        --muted: #5c6a63;
+        --line: #d9e1dc;
+        --accent: #1f4d3a;
+        --accent-hover: #173b2c;
+        --btn-secondary-bg: #eef3f0;
+        --btn-secondary-ink: #1f4d3a;
+        --input-bg: #ffffff;
+        --status-bg: #eef3f0;
+        --status-info: #33503f;
+        --status-success-bg: #e3f2e7;
+        --status-success: #14532d;
+        --status-error-bg: #fbe7e4;
+        --status-error: #8c2418;
+        --status-pending-bg: #fdf3dd;
+        --status-pending: #6d5210;
+        --warn-bg: #fdf3dd;
+        --warn-border: #d9a441;
+        --warn-ink: #5c4405;
+        --record-bg: #f6f9f7;
+        --mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #121714;
+          --card: #1c2420;
+          --ink: #e8edea;
+          --muted: #9db0a5;
+          --line: #33413a;
+          --accent: #2e7d5b;
+          --accent-hover: #37936c;
+          --btn-secondary-bg: #26332c;
+          --btn-secondary-ink: #cfe3d7;
+          --input-bg: #141a17;
+          --status-bg: #1e2a24;
+          --status-info: #cfe3d7;
+          --status-success-bg: #17301f;
+          --status-success: #8fd6a4;
+          --status-error-bg: #3a1d18;
+          --status-error: #f2a99d;
+          --status-pending-bg: #38300f;
+          --status-pending: #ecd28a;
+          --warn-bg: #38300f;
+          --warn-border: #a8832f;
+          --warn-ink: #ecd28a;
+          --record-bg: #182019;
+        }
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+        line-height: 1.5;
+      }
+      header {
+        background: var(--header-green);
+        color: #ffffff;
+        padding: 28px 20px 24px;
+      }
+      .header-inner { max-width: 760px; margin: 0 auto; }
+      header h1 {
+        margin: 0 0 6px;
+        font-size: clamp(1.45rem, 4.5vw, 2rem);
+        font-weight: 700;
+        letter-spacing: -0.01em;
+      }
+      header p {
+        margin: 0;
+        font-size: 0.98rem;
+        color: #cfe0d6;
+      }
+      main {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 20px 16px 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 10px;
+        padding: 20px;
+      }
+      .card h2 {
+        margin: 0 0 4px;
+        font-size: 1.12rem;
+        font-weight: 700;
+      }
+      .card .hint {
+        margin: 0 0 14px;
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+      label {
+        display: block;
+        font-size: 0.88rem;
+        font-weight: 600;
+        margin: 0 0 5px;
+      }
+      input[type="text"], input[type="number"] {
+        width: 100%;
+        min-height: 44px;
+        padding: 9px 12px;
+        font-size: 1rem;
+        font-family: inherit;
+        color: var(--ink);
+        background: var(--input-bg);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+      }
+      input.mono { font-family: var(--mono); font-size: 0.92rem; }
+      input:focus-visible, button:focus-visible {
+        outline: 3px solid #7fb69a;
+        outline-offset: 1px;
+      }
+      .field { margin-bottom: 12px; }
+      .row {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: flex-end;
+      }
+      .row .grow { flex: 1 1 220px; }
+      .grid-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0 14px;
+      }
+      @media (max-width: 560px) {
+        .grid-2 { grid-template-columns: 1fr; }
+      }
+      button {
+        min-height: 44px;
+        padding: 10px 18px;
+        font-size: 0.98rem;
+        font-weight: 600;
+        font-family: inherit;
+        border-radius: 8px;
+        border: 1px solid transparent;
+        cursor: pointer;
+        background: var(--accent);
+        color: #ffffff;
+      }
+      button:hover { background: var(--accent-hover); }
+      button.secondary {
+        background: var(--btn-secondary-bg);
+        color: var(--btn-secondary-ink);
+        border-color: var(--line);
+      }
+      button.secondary:hover { filter: brightness(0.97); }
+      button:disabled { opacity: 0.55; cursor: not-allowed; }
+      button.block { width: 100%; }
+      .pill {
+        display: inline-block;
+        padding: 2px 10px;
+        border-radius: 999px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        background: var(--btn-secondary-bg);
+        color: var(--btn-secondary-ink);
+        vertical-align: middle;
+        margin-left: 8px;
+      }
+      .pill.ok { background: var(--status-success-bg); color: var(--status-success); }
+      .kv { margin: 10px 0 0; font-size: 0.95rem; }
+      .kv dt { color: var(--muted); font-size: 0.82rem; font-weight: 600; margin-top: 8px; }
+      .kv dd { margin: 2px 0 0; word-break: break-all; }
+      .mono { font-family: var(--mono); }
+      .count-display {
+        display: flex;
+        align-items: baseline;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .count-number {
+        font-size: 2.4rem;
+        font-weight: 700;
+        line-height: 1;
+        color: var(--accent);
+      }
+      @media (prefers-color-scheme: dark) {
+        .count-number { color: #8fd6a4; }
+      }
+      .count-label { color: var(--muted); font-size: 0.95rem; }
+      .warn {
+        margin-top: 14px;
+        padding: 12px 14px;
+        border: 1px solid var(--warn-border);
+        background: var(--warn-bg);
+        color: var(--warn-ink);
+        border-radius: 8px;
+        font-size: 0.93rem;
+      }
+      .warn p { margin: 0 0 10px; }
+      .warn p:last-of-type { margin-bottom: 10px; }
+      .warn button { background: #8a6414; }
+      .warn button:hover { background: #6d4f0e; }
+      .record {
+        margin-top: 14px;
+        background: var(--record-bg);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+        padding: 6px 16px 14px;
+      }
+      .record h3 { margin: 10px 0 0; font-size: 1rem; color: var(--accent); }
+      @media (prefers-color-scheme: dark) {
+        .record h3 { color: #8fd6a4; }
+      }
+      .not-found {
+        margin-top: 14px;
+        padding: 12px 14px;
+        border-radius: 8px;
+        background: var(--status-error-bg);
+        color: var(--status-error);
+        font-weight: 600;
+        font-size: 0.95rem;
+      }
+      #status-area {
+        border-radius: 10px;
+        padding: 16px 20px;
+        border: 1px solid var(--line);
+        background: var(--status-bg);
+        color: var(--status-info);
+        font-size: 0.97rem;
+      }
+      #status-area .status-title {
+        display: block;
+        font-size: 0.8rem;
+        font-weight: 700;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        margin-bottom: 4px;
+        opacity: 0.75;
+      }
+      #status-area.success { background: var(--status-success-bg); color: var(--status-success); border-color: transparent; }
+      #status-area.error { background: var(--status-error-bg); color: var(--status-error); border-color: transparent; }
+      #status-area.pending { background: var(--status-pending-bg); color: var(--status-pending); border-color: transparent; }
+      #status-area a { color: inherit; }
+      footer {
+        max-width: 760px;
+        margin: 0 auto;
+        padding: 14px 16px 30px;
+        text-align: center;
+        color: var(--muted);
+        font-size: 0.88rem;
+      }
+      .hidden { display: none !important; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="header-inner">
+        <h1>Student Record System Using Blockchain</h1>
+        <p>Bagal Sudhir &bull; Roll No. 102 &bull; S.Y. B.Sc. Blockchain Technology</p>
+      </div>
+    </header>
+
+    <main>
+      <!-- 1. Contract Address -->
+      <section class="card" aria-labelledby="h-contract">
+        <h2 id="h-contract">1. Contract Address</h2>
+        <p class="hint">Paste the address of the deployed StudentRecord contract on the Sepolia testnet, then load it.</p>
+        <div class="row">
+          <div class="grow field" style="margin-bottom:0">
+            <label for="contract-address">Deployed contract address (Sepolia)</label>
+            <input type="text" id="contract-address" class="mono" placeholder="0x..." autocomplete="off" spellcheck="false" value="0xf140218B4F90bdF3FAF5086cf025AF82Fe3e4fF9" />
+          </div>
+          <button type="button" id="btn-load">Load Contract</button>
+        </div>
+        <p class="kv hidden" id="loaded-info">Contract loaded: <span class="mono" id="loaded-address"></span><span class="pill ok">Loaded</span></p>
+      </section>
+
+      <!-- 2. Connect Wallet -->
+      <section class="card" aria-labelledby="h-wallet">
+        <h2 id="h-wallet">2. Connect Wallet</h2>
+        <p class="hint">Connect MetaMask to sign transactions. Read-only checks (total students, verify) work without a wallet.</p>
+        <button type="button" id="btn-connect">Connect MetaMask</button>
+        <dl class="kv hidden" id="wallet-info">
+          <dt>Connected account</dt>
+          <dd class="mono" id="account-address">—</dd>
+          <dt>Network</dt>
+          <dd id="network-name">—</dd>
+        </dl>
+        <div class="warn hidden" id="network-warning">
+          <p><strong>Wrong network.</strong> This app works on the <strong>Sepolia</strong> testnet (chain ID 11155111). Please switch MetaMask to Sepolia.</p>
+          <button type="button" id="btn-switch">Switch to Sepolia</button>
+        </div>
+      </section>
+
+      <!-- 3. Total Students -->
+      <section class="card" aria-labelledby="h-count">
+        <h2 id="h-count">3. Total Students On-Chain</h2>
+        <p class="hint">Live count from the contract&rsquo;s <span class="mono">studentCount</span> function.</p>
+        <div class="count-display">
+          <span class="count-number" id="student-count">—</span>
+          <span class="count-label">students stored on-chain</span>
+          <button type="button" class="secondary" id="btn-refresh">Refresh</button>
+        </div>
+      </section>
+
+      <!-- 4. Add Student -->
+      <section class="card" aria-labelledby="h-add">
+        <h2 id="h-add">4. Add Student <span class="pill">Admin Only</span></h2>
+        <p class="hint">Only the admin wallet that deployed the contract can add a record. This sends a transaction.</p>
+        <div class="grid-2">
+          <div class="field">
+            <label for="add-roll">Roll Number</label>
+            <input type="number" id="add-roll" min="1" step="1" placeholder="101" />
+          </div>
+          <div class="field">
+            <label for="add-semester">Semester</label>
+            <input type="number" id="add-semester" min="1" step="1" placeholder="3" />
+          </div>
+        </div>
+        <div class="field">
+          <label for="add-name">Full Name</label>
+          <input type="text" id="add-name" placeholder="Aarav Sharma" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="add-course">Course</label>
+          <input type="text" id="add-course" placeholder="B.Sc. Blockchain Technology" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="add-grade">Grade</label>
+          <input type="text" id="add-grade" placeholder="A" autocomplete="off" />
+        </div>
+        <button type="button" class="block" id="btn-add">Add Student</button>
+      </section>
+
+      <!-- 5. Verify Student -->
+      <section class="card" aria-labelledby="h-verify">
+        <h2 id="h-verify">5. Verify Student <span class="pill">Anyone</span></h2>
+        <p class="hint">Anyone can check a record. Enter a roll number to verify it on-chain.</p>
+        <div class="row">
+          <div class="grow field" style="margin-bottom:0">
+            <label for="verify-roll">Roll Number</label>
+            <input type="number" id="verify-roll" min="1" step="1" placeholder="101" />
+          </div>
+          <button type="button" id="btn-verify">Verify Record</button>
+        </div>
+        <div class="not-found hidden" id="verify-not-found">No record found for this roll number.</div>
+        <div class="record hidden" id="verify-result">
+          <h3>Record verified on-chain &#10003;</h3>
+          <dl class="kv">
+            <dt>Roll Number</dt>
+            <dd id="rec-roll">—</dd>
+            <dt>Name</dt>
+            <dd id="rec-name">—</dd>
+            <dt>Course</dt>
+            <dd id="rec-course">—</dd>
+            <dt>Semester</dt>
+            <dd id="rec-semester">—</dd>
+            <dt>Grade</dt>
+            <dd id="rec-grade">—</dd>
+          </dl>
+        </div>
+      </section>
+
+      <!-- 6. Update Grade -->
+      <section class="card" aria-labelledby="h-update">
+        <h2 id="h-update">6. Update Grade <span class="pill">Admin Only</span></h2>
+        <p class="hint">Only the admin wallet can change a grade. This sends a transaction.</p>
+        <div class="grid-2">
+          <div class="field">
+            <label for="upd-roll">Roll Number</label>
+            <input type="number" id="upd-roll" min="1" step="1" placeholder="101" />
+          </div>
+          <div class="field">
+            <label for="upd-grade">New Grade</label>
+            <input type="text" id="upd-grade" placeholder="A" autocomplete="off" />
+          </div>
+        </div>
+        <button type="button" class="block" id="btn-update">Update Grade</button>
+      </section>
+
+      <!-- 7. Status -->
+      <div id="status-area" role="status" aria-live="polite">
+        <span class="status-title">Status</span>
+        <span id="status-text">Paste the contract address above and click &ldquo;Load Contract&rdquo; to begin.</span>
+      </div>
+    </main>
+
+    <footer>Student Record System &mdash; Solidity 0.8.20 &mdash; Sepolia Testnet &mdash; Free, no real money</footer>
+
+    <script>
+      "use strict";
+
+      var CONTRACT_ABI = [{"inputs":[],"stateMutability":"nonpayable","type":"constructor"},{"anonymous":false,"inputs":[{"indexed":true,"internalType":"uint256","name":"rollNo","type":"uint256"},{"indexed":false,"internalType":"string","name":"name","type":"string"},{"indexed":false,"internalType":"string","name":"course","type":"string"}],"name":"StudentAdded","type":"event"},{"anonymous":false,"inputs":[{"indexed":true,"internalType":"uint256","name":"rollNo","type":"uint256"},{"indexed":false,"internalType":"string","name":"grade","type":"string"}],"name":"StudentUpdated","type":"event"},{"inputs":[{"internalType":"uint256","name":"_rollNo","type":"uint256"},{"internalType":"string","name":"_name","type":"string"},{"internalType":"string","name":"_course","type":"string"},{"internalType":"uint256","name":"_semester","type":"uint256"},{"internalType":"string","name":"_grade","type":"string"}],"name":"addStudent","outputs":[],"stateMutability":"nonpayable","type":"function"},{"inputs":[],"name":"admin","outputs":[{"internalType":"address","name":"","type":"address"}],"stateMutability":"view","type":"function"},{"inputs":[{"internalType":"uint256","name":"_rollNo","type":"uint256"}],"name":"getStudent","outputs":[{"internalType":"uint256","name":"","type":"uint256"},{"internalType":"string","name":"","type":"string"},{"internalType":"string","name":"","type":"string"},{"internalType":"uint256","name":"","type":"uint256"},{"internalType":"string","name":"","type":"string"}],"stateMutability":"view","type":"function"},{"inputs":[],"name":"studentCount","outputs":[{"internalType":"uint256","name":"","type":"uint256"}],"stateMutability":"view","type":"function"},{"inputs":[{"internalType":"uint256","name":"","type":"uint256"}],"name":"students","outputs":[{"internalType":"uint256","name":"rollNo","type":"uint256"},{"internalType":"string","name":"name","type":"string"},{"internalType":"string","name":"course","type":"string"},{"internalType":"uint256","name":"semester","type":"uint256"},{"internalType":"string","name":"grade","type":"string"},{"internalType":"bool","name":"exists","type":"bool"}],"stateMutability":"view","type":"function"},{"inputs":[{"internalType":"uint256","name":"_rollNo","type":"uint256"},{"internalType":"string","name":"_newGrade","type":"string"}],"name":"updateGrade","outputs":[],"stateMutability":"nonpayable","type":"function"},{"inputs":[{"internalType":"uint256","name":"_rollNo","type":"uint256"}],"name":"verifyStudent","outputs":[{"internalType":"bool","name":"","type":"bool"}],"stateMutability":"view","type":"function"}];
+
+      var SEPOLIA_CHAIN_ID = 11155111n;
+      var SEPOLIA_HEX = "0xaa36a7";
+
+      var provider = null;       // ethers.BrowserProvider (wallet connection)
+      var signer = null;         // ethers signer (write calls)
+      var account = null;        // connected account address
+      var contractRead = null;   // contract bound to the public read provider
+      var contractWrite = null;  // contract bound to signer
+      var contractAddress = null;
+
+      // Public Sepolia node used for all read-only calls (getCode, studentCount,
+      // getStudent, verifyStudent). Reads do not need MetaMask, so Load Contract
+      // works even if the wallet is locked or its provider is slow.
+      var SEPOLIA_RPC = "https://ethereum-sepolia-rpc.publicnode.com";
+      var readProvider = new ethers.JsonRpcProvider(SEPOLIA_RPC);
+
+      var el = function (id) { return document.getElementById(id); };
+
+      function setStatus(message, type) {
+        var area = el("status-area");
+        area.className = type || "";
+        el("status-text").textContent = message;
+      }
+
+      function friendlyError(err) {
+        if (!err) return "Unknown error.";
+        if (err.code === 4001 || err.code === "ACTION_REJECTED") {
+          return "You rejected the request in MetaMask.";
+        }
+        var msg = err.shortMessage || err.reason || err.message || String(err);
+        // Pull a clean revert reason out of long ethers messages when present.
+        var match = /reverted with reason string '([^']+)'/.exec(msg) ||
+                    /execution reverted: "?([^"]+)"?/.exec(msg);
+        if (match) return "Transaction reverted: " + match[1];
+        if (/Only admin/i.test(msg)) return "Only the admin wallet can do this. Connect the wallet that deployed the contract.";
+        if (/already exists/i.test(msg)) return "A record with this roll number already exists on-chain.";
+        if (/Student not found/i.test(msg)) return "Student not found on-chain.";
+        return msg;
+      }
+
+      function hasEthereum() {
+        return typeof window.ethereum !== "undefined";
+      }
+
+      function getProvider() {
+        if (!hasEthereum()) return null;
+        if (!provider) provider = new ethers.BrowserProvider(window.ethereum);
+        return provider;
+      }
+
+      function requireContract() {
+        if (!contractRead) {
+          setStatus("Please paste the contract address in section 1 and click \u201CLoad Contract\u201D first.", "error");
+          el("contract-address").focus();
+          return false;
+        }
+        return true;
+      }
+
+      function requireSigner() {
+        if (!signer) {
+          setStatus("Connect your MetaMask wallet first (section 2), then try again.", "error");
+          return false;
+        }
+        return true;
+      }
+
+      function parseRoll(value, fieldLabel) {
+        var n = Number(value);
+        if (!value || !Number.isInteger(n) || n <= 0) {
+          setStatus("Please enter a valid " + fieldLabel + " (a positive whole number).", "error");
+          return null;
+        }
+        return n;
+      }
+
+      // ---------- 1. Load contract ----------
+      el("btn-load").addEventListener("click", async function () {
+        var address = el("contract-address").value.trim();
+        if (!address) {
+          setStatus("Paste the deployed contract address first, then click Load Contract.", "error");
+          return;
+        }
+        if (!ethers.isAddress(address)) {
+          setStatus("That does not look like a valid Ethereum address. Check the pasted address and try again.", "error");
+          return;
+        }
+        try {
+          setStatus("Loading contract at " + address + " \u2026", "pending");
+          var p = readProvider;
+          var code = await p.getCode(address);
+          if (!code || code === "0x") {
+            contractRead = null; contractWrite = null; contractAddress = null;
+            el("loaded-info").classList.add("hidden");
+            setStatus("No contract found at that address on Sepolia. Check the pasted address and try again.", "error");
+            return;
+          }
+          contractAddress = ethers.getAddress(address);
+          contractRead = new ethers.Contract(contractAddress, CONTRACT_ABI, p);
+          contractWrite = signer ? new ethers.Contract(contractAddress, CONTRACT_ABI, signer) : null;
+          el("loaded-address").textContent = contractAddress;
+          el("loaded-info").classList.remove("hidden");
+          setStatus("Contract loaded: " + contractAddress + ". Reading the total student count \u2026", "success");
+          refreshCount(true);
+        } catch (err) {
+          setStatus("Could not load the contract: " + friendlyError(err), "error");
+        }
+      });
+
+      // ---------- 2. Connect wallet ----------
+      async function updateNetworkUI() {
+        var p = getProvider();
+        if (!p) return;
+        try {
+          var network = await p.getNetwork();
+          var name = network.name && network.name !== "unknown"
+            ? network.name.charAt(0).toUpperCase() + network.name.slice(1)
+            : "Unknown network";
+          el("network-name").textContent = name + " (chain ID " + network.chainId.toString() + ")";
+          if (network.chainId !== SEPOLIA_CHAIN_ID) {
+            el("network-warning").classList.remove("hidden");
+          } else {
+            el("network-warning").classList.add("hidden");
+          }
+        } catch (err) { /* network display is best-effort */ }
+      }
+
+      el("btn-connect").addEventListener("click", async function () {
+        if (!hasEthereum()) {
+          setStatus("MetaMask was not found in this browser. Install the MetaMask extension, then reload this page and try again.", "error");
+          return;
+        }
+        try {
+          setStatus("Connecting to MetaMask \u2026 approve the connection request in the MetaMask popup.", "pending");
+          var p = getProvider();
+          signer = await p.getSigner();
+          account = await signer.getAddress();
+          el("account-address").textContent = account;
+          el("wallet-info").classList.remove("hidden");
+          el("btn-connect").textContent = "Wallet Connected";
+          if (contractAddress) {
+            contractWrite = new ethers.Contract(contractAddress, CONTRACT_ABI, signer);
+          }
+          await updateNetworkUI();
+          var network = await p.getNetwork();
+          if (network.chainId !== SEPOLIA_CHAIN_ID) {
+            setStatus("Wallet connected (" + account + "), but MetaMask is not on Sepolia. Use the \u201CSwitch to Sepolia\u201D button in section 2.", "error");
+          } else {
+            setStatus("Wallet connected: " + account + " on Sepolia.", "success");
+          }
+        } catch (err) {
+          setStatus("Wallet connection failed: " + friendlyError(err), "error");
+        }
+      });
+
+      el("btn-switch").addEventListener("click", async function () {
+        if (!hasEthereum()) return;
+        try {
+          setStatus("Asking MetaMask to switch to Sepolia \u2026", "pending");
+          await window.ethereum.request({
+            method: "wallet_switchEthereumChain",
+            params: [{ chainId: SEPOLIA_HEX }]
+          });
+          // chainChanged handler refreshes the UI; also refresh here.
+          provider = new ethers.BrowserProvider(window.ethereum);
+          if (contractAddress) {
+            contractRead = new ethers.Contract(contractAddress, CONTRACT_ABI, readProvider);
+            if (signer) {
+              signer = await provider.getSigner();
+              contractWrite = new ethers.Contract(contractAddress, CONTRACT_ABI, signer);
+            }
+          }
+          await updateNetworkUI();
+          setStatus("Switched to Sepolia.", "success");
+          if (contractRead) refreshCount(true);
+        } catch (err) {
+          if (err && err.code === 4902) {
+            setStatus("Sepolia is not added in MetaMask yet. Add the Sepolia test network in MetaMask settings, then try again.", "error");
+          } else {
+            setStatus("Network switch failed: " + friendlyError(err), "error");
+          }
+        }
+      });
+
+      if (hasEthereum()) {
+        window.ethereum.on("accountsChanged", function (accounts) {
+          if (!accounts || accounts.length === 0) {
+            signer = null; account = null; contractWrite = null;
+            el("wallet-info").classList.add("hidden");
+            el("btn-connect").textContent = "Connect MetaMask";
+            setStatus("Wallet disconnected. Click \u201CConnect MetaMask\u201D to reconnect.", "error");
+          } else {
+            account = accounts[0];
+            el("account-address").textContent = account;
+            var p = getProvider();
+            p.getSigner().then(function (s) {
+              signer = s;
+              if (contractAddress) contractWrite = new ethers.Contract(contractAddress, CONTRACT_ABI, signer);
+            });
+            setStatus("Account changed to " + account + ".", "info");
+          }
+        });
+        window.ethereum.on("chainChanged", function () {
+          // MetaMask recommends a reload on chain change; refresh state in place instead.
+          provider = new ethers.BrowserProvider(window.ethereum);
+          if (contractAddress) {
+            contractRead = new ethers.Contract(contractAddress, CONTRACT_ABI, readProvider);
+            if (signer) {
+              provider.getSigner().then(function (s) {
+                signer = s;
+                contractWrite = new ethers.Contract(contractAddress, CONTRACT_ABI, signer);
+              });
+            }
+          }
+          updateNetworkUI();
+          if (contractRead) refreshCount(true);
+        });
+      }
+
+      // ---------- 3. Total students ----------
+      async function refreshCount(silent) {
+        if (!requireContract()) return;
+        try {
+          var count = await contractRead.studentCount();
+          el("student-count").textContent = count.toString();
+          if (!silent) setStatus("Total students on-chain: " + count.toString() + ".", "success");
+        } catch (err) {
+          el("student-count").textContent = "—";
+          setStatus("Could not read studentCount: " + friendlyError(err), "error");
+        }
+      }
+      el("btn-refresh").addEventListener("click", function () { refreshCount(false); });
+
+      // ---------- 4. Add student ----------
+      el("btn-add").addEventListener("click", async function () {
+        if (!requireContract()) return;
+        if (!requireSigner()) return;
+        var roll = parseRoll(el("add-roll").value, "roll number");
+        if (roll === null) return;
+        var semester = parseRoll(el("add-semester").value, "semester");
+        if (semester === null) return;
+        var name = el("add-name").value.trim();
+        var course = el("add-course").value.trim();
+        var grade = el("add-grade").value.trim();
+        if (!name || !course || !grade) {
+          setStatus("Fill in the full name, course and grade before adding the student.", "error");
+          return;
+        }
+        var btn = el("btn-add");
+        btn.disabled = true;
+        try {
+          if (!contractWrite) contractWrite = new ethers.Contract(contractAddress, CONTRACT_ABI, signer);
+          setStatus("Sending addStudent transaction \u2026 confirm it in MetaMask.", "pending");
+          var tx = await contractWrite.addStudent(roll, name, course, semester, grade);
+          setStatus("Transaction sent (" + tx.hash + "). Waiting for confirmation on Sepolia \u2026", "pending");
+          await tx.wait();
+          setStatus("Confirmed! Student " + name + " (roll " + roll + ") is now stored on-chain. Transaction: " + tx.hash, "success");
+          refreshCount(true);
+        } catch (err) {
+          setStatus("Add Student failed: " + friendlyError(err), "error");
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      // ---------- 5. Verify student ----------
+      el("btn-verify").addEventListener("click", async function () {
+        if (!requireContract()) return;
+        var roll = parseRoll(el("verify-roll").value, "roll number");
+        if (roll === null) return;
+        el("verify-not-found").classList.add("hidden");
+        el("verify-result").classList.add("hidden");
+        var btn = el("btn-verify");
+        btn.disabled = true;
+        try {
+          setStatus("Checking roll number " + roll + " on-chain \u2026", "pending");
+          var exists = await contractRead.verifyStudent(roll);
+          if (!exists) {
+            el("verify-not-found").classList.remove("hidden");
+            setStatus("No record found for this roll number.", "error");
+            return;
+          }
+          var rec = await contractRead.getStudent(roll);
+          el("rec-roll").textContent = rec[0].toString();
+          el("rec-name").textContent = rec[1];
+          el("rec-course").textContent = rec[2];
+          el("rec-semester").textContent = rec[3].toString();
+          el("rec-grade").textContent = rec[4];
+          el("verify-result").classList.remove("hidden");
+          setStatus("Record found and verified on-chain for roll number " + roll + ".", "success");
+        } catch (err) {
+          setStatus("Verify failed: " + friendlyError(err), "error");
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      // ---------- 6. Update grade ----------
+      el("btn-update").addEventListener("click", async function () {
+        if (!requireContract()) return;
+        if (!requireSigner()) return;
+        var roll = parseRoll(el("upd-roll").value, "roll number");
+        if (roll === null) return;
+        var grade = el("upd-grade").value.trim();
+        if (!grade) {
+          setStatus("Enter the new grade before updating.", "error");
+          return;
+        }
+        var btn = el("btn-update");
+        btn.disabled = true;
+        try {
+          if (!contractWrite) contractWrite = new ethers.Contract(contractAddress, CONTRACT_ABI, signer);
+          setStatus("Sending updateGrade transaction \u2026 confirm it in MetaMask.", "pending");
+          var tx = await contractWrite.updateGrade(roll, grade);
+          setStatus("Transaction sent (" + tx.hash + "). Waiting for confirmation on Sepolia \u2026", "pending");
+          await tx.wait();
+          setStatus("Confirmed! Grade for roll number " + roll + " updated to " + grade + ". Transaction: " + tx.hash, "success");
+        } catch (err) {
+          setStatus("Update Grade failed: " + friendlyError(err), "error");
+        } finally {
+          btn.disabled = false;
+        }
+      });
+
+      // Initial state: reading the contract needs no wallet. MetaMask is only
+      // needed for Add Student / Update Grade (section 2).
+      if (!hasEthereum()) {
+        setStatus("Ready. The contract address is already filled in — click \u201CLoad Contract\u201D. MetaMask is only needed for Add Student / Update Grade.", "info");
+      }
+    </script>
+  </body>
+</html>
